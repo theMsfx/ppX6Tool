@@ -15,9 +15,10 @@ import argparse, asyncio, sys
 from bleak import BleakClient, BleakScanner
 from PIL import Image, ImageDraw, ImageFont
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
-ADDR = "39:88:8E:20:E9:84"
+SERVICE = "0000ae30-0000-1000-8000-00805f9b34fb"
+NAME_PREFIX = "X6"  # advertised device name of the printer
 CHAR_W = "0000ae01-0000-1000-8000-00805f9b34fb"
 CHAR_N = "0000ae02-0000-1000-8000-00805f9b34fb"
 WIDTH = 384  # dots (48 bytes per row)
@@ -181,6 +182,27 @@ def rows(img):
         yield bytes(row)
 
 
+async def find_printer(address=None, timeout=10):
+    """Return the BLE device: the given address, else the first X6 printer found by scanning."""
+    if address:
+        dev = await BleakScanner.find_device_by_address(address, timeout=timeout)
+        if not dev:
+            sys.exit(f"Printer {address} not found - is it on and in range?")
+        return dev
+    found = await BleakScanner.discover(timeout=timeout, return_adv=True)
+    cands = [d for d, adv in found.values()
+             if SERVICE in [u.lower() for u in adv.service_uuids]
+             or (d.name or adv.local_name or "").startswith(NAME_PREFIX)]
+    if not cands:
+        sys.exit("No X6 printer found - switch it on, move closer, or pass --address AA:BB:CC:DD:EE:FF.")
+    if len(cands) > 1:
+        print("Several printers found, using the first (choose with --address):", file=sys.stderr)
+        for d in cands:
+            print(f"  {d.address}  {d.name}", file=sys.stderr)
+    print(f"Using printer {cands[0].name or '?'} ({cands[0].address})", file=sys.stderr)
+    return cands[0]
+
+
 async def send(c, data, chunk):
     for i in range(0, len(data), chunk):
         await c.write_gatt_char(CHAR_W, data[i:i + chunk], response=False)
@@ -205,7 +227,7 @@ async def main():
     ap.add_argument("--align", choices=["left", "center", "right"], default="left",
                     help="text alignment (default left)")
     ap.add_argument("--font", default="C:/Windows/Fonts/arial.ttf")
-    ap.add_argument("--address", default=ADDR)
+    ap.add_argument("--address", metavar="MAC", help="printer BLE address (default: auto-detect by scanning)")
     a = ap.parse_args()
     text = None
     if a.qr:
@@ -231,9 +253,7 @@ async def main():
         print(f"Preview saved to {a.preview} ({img.width}x{img.height} dots).")
         return
 
-    dev = await BleakScanner.find_device_by_address(a.address, timeout=10)
-    if not dev:
-        sys.exit("Printer not found - is it on and in range?")
+    dev = await find_printer(a.address)
     async with BleakClient(dev) as c:
         chunk = max(20, min(c.mtu_size - 3, 180))
         done = asyncio.Event()
@@ -254,4 +274,5 @@ async def main():
     print(f"Printed {img.height} dot rows.")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

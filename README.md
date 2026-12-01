@@ -1,7 +1,7 @@
 # ppX6Tool
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20(BLE)-lightgrey)
 
@@ -37,16 +37,16 @@ py -3.13 -m pip install -r requirements.txt
 
 (Use `python` instead of `py -3.13` if that is how Python is launched on your system. Optionally use a virtual environment: `py -3.13 -m venv .venv` then `.venv\Scripts\activate`.)
 
-### Find your printer's address
+### Printer address
 
-1. Pair the printer in Windows *Settings -> Bluetooth & devices*. It appears as `X6`.
-2. Find its Bluetooth MAC: in Device Manager, open the `X6` Bluetooth entry, *Details -> Device instance path*; the 12 hex digits at the end are the MAC.
-3. The default address is set by `ADDR` in `printX6.py` and **will not match your printer**. Either edit `ADDR` (and the one in `queryX6.py`), or pass `--address AA:BB:CC:DD:EE:FF` on every call.
+Nothing to configure: pair or switch on the printer and ppX6Tool finds it by scanning for a device
+named `X6` (about 10 seconds). If several printers are in range, the first is used and the others are listed;
+pick one explicitly with `--address AA:BB:CC:DD:EE:FF`. Passing the address also skips the scan.
 
 ### Check the connection
 
 ```
-py -3.13 queryX6.py
+py -3.13 queryX6.py [--address MAC]
 ```
 
 Prints nothing on paper. A reply to the version query (`51 78 a8 ...`) means everything works.
@@ -114,7 +114,7 @@ this mode is a command-line convenience with its own renderer (Arial), so it can
 | `--qr-ec L\|M\|Q\|H` | QR | Error correction, default M |
 | `--project FILE` | project | Print a ppX6Edit project file (JSON) |
 | `--preview PNG` | all | Render to a PNG and exit without printing |
-| `--address MAC` | all | Printer BLE address |
+| `--address MAC` | all | Printer BLE address (default: auto-detect) |
 | `--version` | - | Show version and exit |
 
 ## Project layout

@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-01
+
+### Changed
+- The printer is now auto-detected by scanning for an `X6` device (or the `AE30` service).
+  `--address MAC` still selects a specific printer; no hard-coded MAC address anymore.
+- `queryX6.py` uses the same detection and accepts `--address`.
+
 ## [1.0.0] - 2026-12-01
 
 First public release, renamed to **ppX6Tool**.
