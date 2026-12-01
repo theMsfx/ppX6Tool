@@ -15,9 +15,12 @@ ppX6Tool is a small Python command-line tool for the X6, a BLE thermal "cat prin
 - **Text**: word wrap, alignment, font size, any TrueType font
 - **Images**: scaled to paper width, transparency flattened, optional dithering and contrast
 - **QR codes**: crisp integer-scaled modules, error correction levels, optional caption
-- **ppX6Edit projects**: print page layouts (shapes, lines, text, images) saved by the ppX6Edit editor
+- **ppX6Edit projects**: print page layouts (shapes, lines, text, images) saved by the [ppX6Edit](https://github.com/theMsfx/ppX6Edit) editor
 - **Preview mode**: render to PNG without using any paper
 - **Darkness control**: 1-10 scale
+
+> **Looking for a graphical editor?** [ppX6Edit](https://github.com/theMsfx/ppX6Edit) is the companion
+> app for designing page layouts and printing them natively to the X6. ppX6Tool is its command-line counterpart.
 
 ## Requirements
 
@@ -30,7 +33,7 @@ ppX6Tool is a small Python command-line tool for the X6, a BLE thermal "cat prin
 No compilation is needed: ppX6Tool is plain Python.
 
 ```
-git clone https://github.com/TheMsfx/ppX6Tool.git
+git clone https://github.com/theMsfx/ppX6Tool.git
 cd ppX6Tool
 py -3.13 -m pip install -r requirements.txt
 ```
@@ -94,7 +97,7 @@ py -3.13 printX6.py --project page.json --no-dither --energy 6
 py -3.13 printX6.py --project page.json --preview out.png    # render only, no paper used
 ```
 
-Prints a project saved by the **ppX6Edit** editor. The page is scaled to the 384-dot paper width, so a
+Prints a project saved by the **[ppX6Edit](https://github.com/theMsfx/ppX6Edit)** editor. The page is scaled to the 384-dot paper width, so a
 page exactly 384 px wide prints 1:1. The ppX6Edit app itself prints natively (File -> Print, Ctrl+P);
 this mode is a command-line convenience with its own renderer (Arial), so it can differ slightly from the app's preview.
 
