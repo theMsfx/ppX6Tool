@@ -15,7 +15,7 @@ import argparse, asyncio, sys
 from bleak import BleakClient, BleakScanner
 from PIL import Image, ImageDraw, ImageFont
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 SERVICE = "0000ae30-0000-1000-8000-00805f9b34fb"
 NAME_PREFIX = "X6"  # advertised device name of the printer
